@@ -69,5 +69,32 @@ namespace P01.Storefront.Queries
                 LargestOrder: query.DefaultIfEmpty(0m).Max()
             );
         }
+
+        public static IReadOnlyList<OrderRow> GetTopOrders(
+            IEnumerable<Customer> customers,
+            int n)
+        {
+            var query = customers
+                .SelectMany(c => c.Orders, (c, o) => new { Customer = c, Order = o })
+                .Where(x => x.Order.Status == OrderStatus.Paid || x.Order.Status == OrderStatus.Shipped)
+                .Select(x => new OrderRow(
+                    x.Order.Id,
+                    x.Customer.Id,
+                    x.Customer.Name,    
+                    x.Customer.City,
+                    x.Order.PlacedAt,
+                    Math.Round(
+                        x.Order.Lines.Sum(l => l.Quantity * l.UnitPrice * (1 - l.Discount)),
+                        2,
+                        MidpointRounding.AwayFromZero)
+                ))
+                .OrderByDescending(r => r.NetAmount)
+                .ThenBy(r => r.PlacedAt)
+                .Take(n)
+                .ToList();
+
+            return query;
+        }
+
     }
 }

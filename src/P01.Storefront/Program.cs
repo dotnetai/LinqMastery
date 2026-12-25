@@ -97,8 +97,15 @@ var period = (From: new DateOnly(2026, 4, 1), To: new DateOnly(2026, 7, 1));
 //    Console.WriteLine($"  #{row.OrderId,-6} {row.CustomerName,-25} {row.NetAmount,10:N2}");
 
 // R2 - same period's summary
-var summary = SalesReportQueries.GetPeriodSummary(customers, period.From, period.To);
+//var summary = SalesReportQueries.GetPeriodSummary(customers, period.From, period.To);
+//Console.WriteLine();
+//Console.WriteLine("R2 summary:");
+//Console.WriteLine(JsonSerializer.Serialize(summary, json));
+
+// R3 - top 10 orders
+var top = SalesReportQueries.GetTopOrders(customers, 10);
 Console.WriteLine();
-Console.WriteLine("R2 summary:");
-Console.WriteLine(JsonSerializer.Serialize(summary, json));
+Console.WriteLine("R3: top 10 by value");
+foreach (var row in top)
+    Console.WriteLine($"  #{row.OrderId,-6} {row.NetAmount,10:N2}  {row.PlacedAt:yyyy-MM-dd}");
 
