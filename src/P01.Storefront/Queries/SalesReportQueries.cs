@@ -96,5 +96,34 @@ namespace P01.Storefront.Queries
             return query;
         }
 
+        public static IReadOnlyList<CustomerRevenueRow> GetCustomerRevenues(
+            IEnumerable<Customer> customers)
+        {
+            var query = customers
+                .Select(c =>
+                {
+                    var revenueOrders = c.Orders
+                        .Where(o => o.Status is OrderStatus.Paid or OrderStatus.Shipped)
+                        .ToList();
+
+                    var lifetimeNet = revenueOrders.Sum(o => Math.Round(
+                        o.Lines.Sum(l => l.Quantity * l.UnitPrice * (1 - l.Discount)),
+                        2, MidpointRounding.AwayFromZero));
+                    var orderCount = revenueOrders.Count;
+
+                    return new CustomerRevenueRow(
+                        CustomerId: c.Id,
+                        Name: c.Name,
+                        LifetimeNet: lifetimeNet,
+                        OrderCount: orderCount
+                    );
+                })
+                .OrderByDescending(r => r.LifetimeNet)
+                .ThenBy(r => r.Name)
+                .ToList();
+
+            return query;
+        }
+
     }
 }
