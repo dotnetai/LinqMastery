@@ -1,9 +1,12 @@
 ﻿using P01.Storefront.Data;
 using P01.Storefront.Domain;
+using P01.Storefront.Dtos;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
 namespace P01.Storefront.Queries
@@ -124,6 +127,36 @@ namespace P01.Storefront.Queries
 
             return query;
         }
+
+        public static IReadOnlyList<AccountingLineRow> GetAccountingLines(
+            IEnumerable<Customer> customers)
+        {
+            //OrderId,CustomerName,ProductName,Quantity,NetAmount
+            var query = customers
+                .SelectMany(
+                    c => c.Orders
+                          .Where(o => o.Status is OrderStatus.Paid or OrderStatus.Shipped)
+                          .SelectMany(
+                              o => o.Lines,
+                              (o, l) => new { Customer = c, Order = o, Line = l }
+                          )
+                )
+                .Select(x => new AccountingLineRow(
+                    OrderId: x.Order.Id,
+                    CustomerName: x.Customer.Name,
+                    ProductName: x.Line.ProductName,
+                    Quantity: x.Line.Quantity,
+                    NetAmount: Math.Round(
+                        x.Line.Quantity * x.Line.UnitPrice * (1 - x.Line.Discount),
+                        2, MidpointRounding.AwayFromZero)
+                ))
+                .OrderBy(r => r.OrderId)
+                .ThenBy(r => r.ProductName)
+                .ToList();
+
+            return query;
+        }
+
 
     }
 }

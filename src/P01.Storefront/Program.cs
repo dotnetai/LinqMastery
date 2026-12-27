@@ -123,3 +123,16 @@ var period = (From: new DateOnly(2026, 4, 1), To: new DateOnly(2026, 7, 1));
 //Console.WriteLine($"\nCustomers with no revenue orders in the list: {empty}");
 //Console.WriteLine($"Empty Erin (9001) present? {revenue.Any(r => r.CustomerId == 9001)}");
 
+// R5 - accounting lines
+//var lines = SalesReportQueries.GetAccountingLines(customers);
+
+//using var writer = new StreamWriter("accounting.csv");
+//writer.WriteLine("OrderId,CustomerName,ProductName,Quantity,NetAmount");
+//foreach (var r in lines)
+//    writer.WriteLine($"{r.OrderId},{Escape(r.CustomerName)},{Escape(r.ProductName)},{r.Quantity},{r.NetAmount:F2}");
+
+//static string Escape(string s) =>
+//    s.Contains(',') || s.Contains('"') ? $"\"{s.Replace("\"", "\"\"")}\"" : s;
+
+//var path = Path.GetFullPath("accounting.csv");
+//Console.WriteLine($"Writing CSV to: {path}");
